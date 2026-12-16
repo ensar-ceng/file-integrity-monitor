@@ -17,7 +17,7 @@ This project was built as a learning project to practice Python, hashing, filesy
 ## Features
 
 - SHA-256 file hashing
-- Directory scanning
+- Recursive directory scanning (files keyed by relative path)
 - JSON baseline storage
 - Detection of added files
 - Detection of modified files
@@ -75,19 +75,17 @@ changes.log
 ## Example Output
 
 ```text
-hash.txt: 2cf24dba5fb0a30e26e83b2ac5b9e29e...
-
-File modified: hash.txt
-New file added: notes.txt
-File deleted: old.txt
+[!] ADDED    notes.txt
+[!] DELETED  old.txt
+[!] MODIFIED sub/hash.txt
 ```
 
 Example log output:
 
 ```text
-[2026-09-14 18:31:02] File modified: hash.txt
-[2026-09-14 18:35:17] New file added: notes.txt
-[2026-09-14 18:40:44] File deleted: old.txt
+[2026-09-14 18:31:02] ADDED: notes.txt
+[2026-09-14 18:31:02] DELETED: old.txt
+[2026-09-14 18:31:02] MODIFIED: sub/hash.txt
 ```
 
 ---
@@ -96,28 +94,37 @@ Example log output:
 
 ### Requirements
 
-- Python 3
+- Python 3.10+
 
 No external packages are required.
 
 ### Run
 
-Use the `-f` argument to specify the folder you want to monitor:
-
 ```bash
 python monitor.py -f "C:/path/to/folder"
 ```
 
-You can also use the long argument:
+The first run creates the baseline; later runs compare against it, print and log the changes, then update the baseline.
+
+| Option | Default | Description |
+|---|---|---|
+| `-f, --folder` | required | Folder to monitor (scanned recursively) |
+| `-b, --baseline` | `hashes.json` | Baseline file; use one per monitored folder |
+| `-l, --log` | `changes.log` | Change log file |
+| `--no-recursive` | off | Only scan the top-level folder |
+| `--init` | off | Recreate the baseline without comparing |
+
+Example with a separate baseline per folder:
 
 ```bash
-python monitor.py --folder "C:/path/to/folder"
+python monitor.py -f "C:/Users/User/Desktop/TestFolder" -b testfolder.json
 ```
 
-Example:
+### Tests
 
 ```bash
-python monitor.py -f "C:/Users/User/Desktop/TestFolder"
+pip install pytest
+python -m pytest
 ```
 
 ---
@@ -191,38 +198,24 @@ This project helped practice:
 
 ## Current Limitations
 
-The current version is intentionally simple.
-
-- Only one baseline is stored at a time.
-- Monitoring different folders with the same baseline file may cause conflicts.
-- Only files directly inside the selected directory are scanned.
-- Subdirectories are not scanned recursively.
-- Monitoring is performed when the program is manually executed rather than continuously.
+- Monitoring is performed when the program is run, not continuously.
+- Only content changes are detected; permission and ownership changes are not.
 
 ---
 
 ## Future Improvements
 
-Possible improvements for future versions:
-
-- Store the monitored directory inside the baseline
-- Support separate baselines for different folders
-- Use nested JSON structures for baseline metadata
-- Recursive directory scanning
-- Real-time filesystem monitoring
-- Better error handling
-- Configurable hash algorithms
-- Improved CLI output
-- Change summaries
+- Real-time filesystem monitoring (e.g. `watchdog`)
+- Store the monitored directory and metadata inside the baseline
 - Ignore rules for selected files and extensions
-- Separate configuration file
+- Permission/ownership change detection
 - Exportable reports
 
 ---
 
 ## Version
 
-**Current Version:** `v1.0`
+**Current Version:** `v1.1` (recursive scanning, configurable baseline/log paths, tests and CI)
 
 The core file integrity monitoring functionality is complete.
 
